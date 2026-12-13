@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MACS@GT Officer Hub</title>
+<meta name="description" content="Officer hub for the Mathematics and Computing Society at Georgia Tech.">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --panel: #ffffff;
+    --ink: #1d2433;
+    --muted: #5f6675;
+    --line: #e3e1da;
+    --navy: #13294b;
+    --gold: #b3a369;
+    --gold-soft: #f3efe0;
+    --bad: #b3261e;
+    --bad-soft: #fbe9e7;
+    --warn: #8a5a00;
+    --ok: #1e6b3a;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1420; --panel: #171d2b; --ink: #e8eaf0; --muted: #9aa3b5; --line: #273045;
+      --navy: #0b1730; --gold: #c9b97f; --gold-soft: #2a2717; --bad: #ff8a80; --bad-soft: #3a1f1f; --warn: #f0c36d; --ok: #7fd49a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  header.top { background: var(--navy); color: #fff; padding: 36px 0 30px; border-bottom: 4px solid var(--gold); }
+  .brand { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 6px 0 8px; }
+  .lead { margin: 0; color: #d7dbe6; font-size: 16px; }
+  .lead b { color: #fff; font-variant-numeric: tabular-nums; }
+  .status { margin-top: 12px; font-size: 13px; color: #aab2c5; }
+  .status.err { color: #ffb4ab; }
+
+  main.wrap { padding-top: 32px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 32px; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 13px; margin: -6px 0 12px; }
+
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .link { display: block; text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; transition: border-color .15s, transform .15s; }
+  .link:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .link .name { font-weight: 600; }
+  .link .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .link.off { opacity: .55; pointer-events: none; }
+
+  .group-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 8px; }
+  .group-label:first-of-type { margin-top: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .tile .label { color: var(--muted); font-size: 13px; }
+  .tile .value { font-family: Georgia, "Times New Roman", serif; font-size: 32px; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
+  .tile.alert .value { color: var(--bad); }
+  .tile.alert { border-color: var(--bad); background: var(--bad-soft); }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr; gap: 10px; align-items: center; }
+  .bar-label { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { display: flex; align-items: center; gap: 8px; }
+  .bar { height: 22px; border-radius: 4px; background: var(--gold); min-width: 3px; }
+  .bar-val { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.zero { color: var(--muted); }
+  td.hot { color: var(--bad); font-weight: 600; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+  .pill.Scheduled { background: #dbe7fb; border-color: #b9cff5; color: #17407e; }
+  .pill.Planning { background: #fdf0c8; border-color: #f2dc95; color: #6b4b00; }
+  .pill.Idea { background: #eceef1; border-color: #d6d9de; color: #3c4043; }
+  .tbd { color: var(--warn); font-style: italic; }
+  .empty { color: var(--muted); font-size: 14px; }
+  @media (max-width: 560px) { .hide-sm { display: none; } }
+
+  footer { color: var(--muted); font-size: 12px; padding: 0 0 32px; }
+  .setup { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: var(--radius); padding: 16px 18px; }
+  .setup code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
+  .skeleton { color: transparent !important; background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; border-radius: 6px; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } .link { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Mathematics &amp; Computing Society · Georgia Tech</div>
+    <h1>MACS@GT Officer Hub</h1>
+    <p class="lead">So far: <b data-metric="events_held">–</b> events held, <b data-metric="followups_due">–</b> outreach follow-ups due, and <b data-metric="tasks_open">–</b> open officer tasks.</p>
+    <div class="status" id="status">Loading the latest numbers…</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="setup" id="setup" hidden>
+    <strong>Almost there.</strong> This page isn't connected to the officer workbook yet. Open <code>index.html</code>, find <code>CONFIG</code> near the bottom, and paste the published CSV link of the <em>Site data</em> tab into <code>csvUrl</code>. (Add <code>?demo</code> to the address to preview with sample numbers.)
+  </div>
+
+  <section id="tools">
+    <h2>Officer tools</h2>
+    <div class="links" id="links"></div>
+  </section>
+
+  <section id="metrics">
+    <h2>Club metrics</h2>
+    <div class="group-label">Events</div>
+    <div class="tiles">
+      <div class="tile"><div class="label">Events held</div><div class="value" data-metric="events_held">–</div></div>
+      <div class="tile"><div class="label">Total attendance</div><div class="value" data-metric="total_attendance">–</div></div>
+      <div class="tile"><div class="label">Average per event</div><div class="value" data-metric="avg_attendance">–</div></div>
+      <div class="tile"><div class="label">Scheduled or planning</div><div class="value" data-metric="upcoming">–</div></div>
+      <div class="tile"><div class="label">Ideas in backlog</div><div class="value" data-metric="ideas">–</div></div>
+    </div>
+    <div class="group-label">Outreach</div>
+    <div class="tiles">
+      <div class="tile"><div class="label">Contacts logged</div><div class="value" data-metric="contacts">–</div></div>
+      <div class="tile" data-alert><div class="label">Follow-ups due now</div><div class="value" data-metric="followups_due">–</div></div>
+      <div class="tile"><div class="label">Confirmed speakers</div><div class="value" data-metric="speakers">–</div></div>
+      <div class="tile"><div class="label">Confirmed sponsors</div><div class="value" data-metric="sponsors">–</div></div>
+    </div>
+    <div class="group-label">Officer tasks</div>
+    <div class="tiles">
+      <div class="tile"><div class="label">Open tasks</div><div class="value" data-metric="tasks_open">–</div></div>
+      <div class="tile" data-alert><div class="label">Overdue</div><div class="value" data-metric="tasks_overdue">–</div></div>
+      <div class="tile" data-alert><div class="label">Blocked</div><div class="value" data-metric="tasks_blocked">–</div></div>
+      <div class="tile"><div class="label">Done</div><div class="value" data-metric="tasks_done">–</div></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" id="attendance">
+      <h2>Attendance by event</h2>
+      <p class="sub">Past events with an attendance count, highest first.</p>
+      <div class="bars" id="bars"><div class="empty">–</div></div>
+    </section>
+    <section class="card" id="officers">
+      <h2>Tasks by officer</h2>
+      <p class="sub">Open tasks, and how many are overdue or blocked.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Officer</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">Blocked</th></tr></thead>
+          <tbody id="officer-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" id="upcoming">
+    <h2>Coming up</h2>
+    <p class="sub">Events and workshops that are scheduled, in planning or still ideas.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Event</th><th>Status</th><th class="hide-sm">Type</th><th>Lead</th><th>Date</th></tr></thead>
+        <tbody id="upcoming-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">Numbers come from the MACS@GT officer workbook in Google Sheets. Google refreshes the published copy about every 5 minutes.</footer>
+
+<script>
+/* ======================= CONFIG: edit these ======================= */
+const CONFIG = {
+  // Google Sheets → File → Share → Publish to web → "Site data" tab → CSV → Publish. Paste the link here.
+  csvUrl: "",
+  // The officer workbook's normal Google Sheets link (shared with the board).
+  sheetUrl: "",
+  // Optional: link straight to a tab by pasting that tab's link (it ends in #gid=...). Leave "" to use sheetUrl.
+  links: [
+    { name: "Officer task board", desc: "Who's doing what, and what's overdue", url: "" },
+    { name: "Event & workshop library", desc: "Every event, past and planned", url: "" },
+    { name: "Outreach tracker", desc: "Speakers, sponsors and partners", url: "" },
+    { name: "Email templates", desc: "Invite, follow-up, sponsor ask, confirmation", url: "" },
+    { name: "Instagram", desc: "@macs.gt", url: "https://www.instagram.com/macs.gt/" },
+  ],
+};
+/* ================================================================== */
+
+// Sample data for previews (open the page with ?demo). Mirrors the Site data tab's layout.
+const SAMPLE_CSV = `kind,name,v1,v2,v3,v4,v5
+metric,events_held,4,,,,
+metric,total_attendance,80,,,,
+metric,avg_attendance,20,,,,
+metric,upcoming,0,,,,
+metric,ideas,2,,,,
+metric,contacts,0,,,,
+metric,followups_due,0,,,,
+metric,speakers,0,,,,
+metric,sponsors,0,,,,
+metric,tasks_open,0,,,,
+metric,tasks_overdue,0,,,,
+metric,tasks_blocked,0,,,,
+metric,tasks_done,0,,,,
+officer,Nick,0,0,0,,
+officer,Aadarsh,0,0,0,,
+officer,John,0,0,0,,
+officer,Andrew,0,0,0,,
+officer,Sanjay,0,0,0,,
+officer,Aaron,0,0,0,,
+officer,Adaku,0,0,0,,
+officer,Whole board,0,0,0,,
+event,Kickoff meeting,Done,General meeting,Nick,,32
+event,Student and faculty research panel,Done,Panel,"Andrew, Aadarsh, John",,20
+event,Jane Street Puzzle Solving,Done,Social,John,,3
+event,How To Read a ML Research Paper,Idea,Workshop,Sanjay,,
+event,Trackmania RL Workshop,Idea,Workshop,Nick,,
+event,Registration Workshop,Done,Speaker event,Andrew,,25`;
+
+// Small CSV parser that handles quoted fields, commas and line breaks inside quotes.
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function toModel(rows) {
+  const m = { metrics: {}, officers: [], events: [] };
+  for (const [kind, name, v1, v2, v3, v4, v5] of rows.slice(1)) {
+    if (!kind || !name) continue;
+    if (kind === "metric") m.metrics[name] = Number(v1) || 0;
+    else if (kind === "officer") m.officers.push({ name, open: +v1 || 0, overdue: +v2 || 0, blocked: +v3 || 0 });
+    else if (kind === "event") m.events.push({ title: name, status: v1 || "", type: v2 || "", lead: v3 || "", date: v4 || "", attendance: v5 === "" || v5 == null ? null : Number(v5) });
+  }
+  return m;
+}
+
+const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function renderLinks() {
+  const box = document.getElementById("links");
+  box.replaceChildren();
+  for (const l of CONFIG.links) {
+    const url = l.url || CONFIG.sheetUrl;
+    const a = el("a", "link" + (url ? "" : " off"));
+    if (url && /^https?:\/\//.test(url)) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+    a.append(el("div", "name", l.name), el("div", "desc", url ? l.desc : "Add the link in CONFIG"));
+    box.append(a);
+  }
+}
+
+function render(m) {
+  document.querySelectorAll("[data-metric]").forEach((node) => {
+    const v = m.metrics[node.dataset.metric];
+    node.textContent = v == null ? "–" : fmt(v);
+    node.classList.remove("skeleton");
+    const tile = node.closest(".tile");
+    if (tile && tile.hasAttribute("data-alert")) tile.classList.toggle("alert", v > 0);
+  });
+
+  const bars = document.getElementById("bars");
+  bars.replaceChildren();
+  const past = m.events.filter((e) => e.status === "Done" && e.attendance > 0).sort((a, b) => b.attendance - a.attendance);
+  if (!past.length) bars.append(el("div", "empty", "No attendance logged yet. Add counts in the Library tab."));
+  const max = Math.max(1, ...past.map((e) => e.attendance));
+  for (const e of past) {
+    const row = el("div", "bar-row");
+    const label = el("div", "bar-label", e.title); label.title = e.title;
+    const track = el("div", "bar-track");
+    const bar = el("div", "bar"); bar.style.width = (e.attendance / max * 85) + "%";
+    bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${e.title}: ${e.attendance} attended`);
+    track.append(bar, el("span", "bar-val", fmt(e.attendance)));
+    row.append(label, track); bars.append(row);
+  }
+
+  const ob = document.getElementById("officer-rows");
+  ob.replaceChildren();
+  const officers = m.officers.filter((o) => o.name !== "Whole board" || o.open > 0);
+  for (const o of officers) {
+    const tr = el("tr");
+    tr.append(el("td", null, o.name),
+      el("td", "num" + (o.open ? "" : " zero"), fmt(o.open)),
+      el("td", "num" + (o.overdue ? " hot" : " zero"), fmt(o.overdue)),
+      el("td", "num" + (o.blocked ? " hot" : " zero"), fmt(o.blocked)));
+    ob.append(tr);
+  }
+  if (!officers.length) { const tr = el("tr"); const td = el("td", "empty", "No officers listed."); td.colSpan = 4; tr.append(td); ob.append(tr); }
+
+  const order = { Scheduled: 0, Planning: 1, Idea: 2 };
+  const ub = document.getElementById("upcoming-rows");
+  ub.replaceChildren();
+  const up = m.events.filter((e) => e.status in order).sort((a, b) => order[a.status] - order[b.status]);
+  for (const e of up) {
+    const tr = el("tr");
+    const st = el("td"); st.append(el("span", "pill " + e.status, e.status));
+    tr.append(el("td", null, e.title), st, el("td", "hide-sm", e.type), el("td", null, e.lead), el("td", e.date ? null : "tbd", e.date || "TBD"));
+    ub.append(tr);
+  }
+  if (!up.length) { const tr = el("tr"); const td = el("td", "empty", "Nothing scheduled or planned yet."); td.colSpan = 5; tr.append(td); ub.append(tr); }
+}
+
+function setStatus(text, isError) {
+  const s = document.getElementById("status");
+  s.textContent = text; s.classList.toggle("err", !!isError);
+}
+
+async function load() {
+  renderLinks();
+  document.querySelectorAll("[data-metric]").forEach((n) => n.classList.add("skeleton"));
+  const demo = new URLSearchParams(location.search).has("demo");
+  try {
+    let text;
+    if (demo) text = SAMPLE_CSV;
+    else if (!CONFIG.csvUrl) {
+      document.getElementById("setup").hidden = false;
+      document.querySelectorAll("[data-metric]").forEach((n) => n.classList.remove("skeleton"));
+      setStatus("Not connected to the officer workbook yet.", true);
+      return;
+    } else {
+      const res = await fetch(CONFIG.csvUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      text = await res.text();
+      if (!text.startsWith("kind,")) throw new Error("That link isn't the published Site data tab as CSV.");
+    }
+    render(toModel(parseCSV(text)));
+    setStatus(demo ? "Preview with sample numbers." : "Live from the officer workbook · loaded " + new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }));
+  } catch (err) {
+    document.querySelectorAll("[data-metric]").forEach((n) => n.classList.remove("skeleton"));
+    setStatus("Couldn't load the numbers: " + err.message, true);
+  }
+}
+load();
+</script>
+</body>
+</html>
