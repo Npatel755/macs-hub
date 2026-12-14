@@ -99,32 +99,20 @@
   <div class="wrap">
     <div class="brand">Mathematics &amp; Computing Society · Georgia Tech</div>
     <h1>MACS@GT Officer Hub</h1>
-    <p class="lead">So far: <b data-metric="events_held">–</b> events held and <b data-metric="total_attendance">–</b> total attendance.</p>
-    <div class="status" id="status">Loading the latest numbers…</div>
+    <p class="lead">Quick links to everything the MACS@GT board uses.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="setup" id="setup" hidden>
-    <strong>Almost there.</strong> This page isn't connected to the officer workbook yet. Open <code>index.html</code>, find <code>CONFIG</code> near the bottom, and paste the published CSV link of the <em>Site data</em> tab into <code>csvUrl</code>. (Add <code>?demo</code> to the address to preview with sample numbers.)
-  </div>
 
   <section id="tools">
     <h2>Officer tools</h2>
     <div class="links" id="links"></div>
   </section>
 
-  <section id="metrics">
-    <h2>Club metrics</h2>
-    <div class="tiles">
-      <div class="tile"><div class="label">Events held</div><div class="value" data-metric="events_held">–</div></div>
-      <div class="tile"><div class="label">Total attendance</div><div class="value" data-metric="total_attendance">–</div></div>
-    </div>
-  </section>
-
 </main>
 
-<footer class="wrap">Numbers come from the MACS@GT officer workbook in Google Sheets. Google refreshes the published copy about every 5 minutes.</footer>
+<footer class="wrap">Mathematics &amp; Computing Society at Georgia Tech</footer>
 
 <script>
 /* ======================= CONFIG: edit these ======================= */
@@ -305,7 +293,7 @@ async function load() {
     setStatus("Couldn't load the numbers: " + err.message, true);
   }
 }
-load();
+renderLinks();
 </script>
 </body>
 </html>
